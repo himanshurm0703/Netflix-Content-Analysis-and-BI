@@ -216,7 +216,7 @@ SQL query output screenshots are uploaded in the Output Folder.
 ## Himanshu Meshram
 
 **GitHub:**  
-https://github.com/himansh0703
+https://github.com/himanshurm0703
 
 **LinkedIn:**  
 https://www.linkedin.com/in/himanshu-meshram-77a705259/
