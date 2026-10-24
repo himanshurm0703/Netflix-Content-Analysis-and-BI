@@ -213,10 +213,10 @@ SQL query output screenshots are uploaded in the Output Folder.
 
 # 👨‍💻 Author
 
-## Nikhil More
+## Himanshu Meshram
 
 **GitHub:**  
-https://github.com/himansh0703-collab
+https://github.com/himansh0703
 
 **LinkedIn:**  
 https://www.linkedin.com/in/himanshu-meshram-77a705259/
