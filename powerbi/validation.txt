@@ -1,0 +1,12 @@
+PASS  Title -> Performance  ShowID: 8,807 keys, 8,807 rows, 0 nulls
+PASS  Calendar -> Performance  AddedDate: 5,114 keys, 8,807 rows, 10 nulls
+PASS  Title -> TitleGenre  ShowID: 8,807 keys, 19,323 rows, 0 nulls
+PASS  Genre -> TitleGenre  GenreKey: 42 keys, 19,323 rows, 0 nulls
+PASS  Title -> TitleCountry  ShowID: 8,807 keys, 10,012 rows, 0 nulls
+PASS  Country -> TitleCountry  CountryKey: 122 keys, 10,012 rows, 0 nulls
+PASS  Title -> TitleActor  ShowID: 8,807 keys, 64,124 rows, 0 nulls
+PASS  Actor -> TitleActor  ActorKey: 36,439 keys, 64,124 rows, 0 nulls
+PASS  Title -> TitleDirector  ShowID: 8,807 keys, 6,977 rows, 0 nulls
+PASS  Director -> TitleDirector  DirectorKey: 4,993 keys, 6,977 rows, 0 nulls
+India AND (Dramas OR Comedies) | titles, spend and profit in USD millions: 809 82101.00 103508.00
+PASS  calendar, unique title grain, genre weights, investment, actor, director and date checks

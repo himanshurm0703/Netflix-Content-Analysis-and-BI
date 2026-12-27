@@ -1,0 +1,590 @@
+{
+  "name": "Netflix",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Title",
+        "isHidden": false,
+        "columns": [
+          {
+            "name": "ShowID",
+            "sourceColumn": "ShowID",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "TitleName",
+            "sourceColumn": "TitleName",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "FormatType",
+            "sourceColumn": "FormatType",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "ReleaseYear",
+            "sourceColumn": "ReleaseYear",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "Rating",
+            "sourceColumn": "Rating",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "DurationValue",
+            "sourceColumn": "DurationValue",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "DurationUnit",
+            "sourceColumn": "DurationUnit",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "ReviewFlag",
+            "sourceColumn": "ReviewFlag",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Title",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "MySQL.Database(MySQLServer, \"netflix_analytics\", [Query=\"SELECT show_id AS ShowID,title AS TitleName,type AS FormatType,release_year AS ReleaseYear, COALESCE(rating,'Unknown') AS Rating,duration_value AS DurationValue,duration_unit AS DurationUnit, review_duplicate AS ReviewFlag FROM netflix\"])"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Performance",
+        "isHidden": false,
+        "columns": [
+          {
+            "name": "ShowID",
+            "sourceColumn": "ShowID",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "AddedDate",
+            "sourceColumn": "AddedDate",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "yyyy-mm-dd"
+          },
+          {
+            "name": "PeakRegion",
+            "sourceColumn": "PeakRegion",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "ProductionM",
+            "sourceColumn": "ProductionM",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "MarketingM",
+            "sourceColumn": "MarketingM",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "RevenueM",
+            "sourceColumn": "RevenueM",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "ViewsM",
+            "sourceColumn": "ViewsM",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "WatchMinutes",
+            "sourceColumn": "WatchMinutes",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "GenreCount",
+            "sourceColumn": "GenreCount",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Performance",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "MySQL.Database(MySQLServer, \"netflix_analytics\", [Query=\"SELECT n.show_id AS ShowID,n.date_added AS AddedDate,v.peak_region AS PeakRegion, c.production_cost_million_usd AS ProductionM,c.marketing_cost_million_usd AS MarketingM, c.estimated_revenue_million_usd AS RevenueM,v.total_views_millions AS ViewsM,v.avg_watch_time_minutes AS WatchMinutes, g.tag_count AS GenreCount FROM netflix n JOIN netflix_content_costs c USING(show_id) JOIN netflix_viewership v USING(show_id) JOIN (SELECT show_id,COUNT(*) AS tag_count FROM show_genre GROUP BY show_id) g USING(show_id)\"])"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Calendar",
+        "isHidden": false,
+        "columns": [
+          {
+            "name": "AddedDate",
+            "sourceColumn": "AddedDate",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "yyyy-mm-dd",
+            "isKey": true
+          },
+          {
+            "name": "AddedYear",
+            "sourceColumn": "AddedYear",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "MonthNumber",
+            "sourceColumn": "MonthNumber",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "MonthName",
+            "sourceColumn": "MonthName",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "sortByColumn": "MonthNumber"
+          },
+          {
+            "name": "YearMonth",
+            "sourceColumn": "YearMonth",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "QuarterNumber",
+            "sourceColumn": "QuarterNumber",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Calendar",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "MySQL.Database(MySQLServer, \"netflix_analytics\", [Query=\"WITH digits AS (SELECT 0 i UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9), bounds AS (SELECT MAKEDATE(YEAR(MIN(date_added)),1) lo, MAKEDATE(YEAR(MAX(date_added))+1,1) hi FROM netflix), dates AS (SELECT DATE_ADD(lo,INTERVAL (a.i+10*b.i+100*c.i+1000*d.i) DAY) AS dt,hi FROM bounds CROSS JOIN digits a CROSS JOIN digits b CROSS JOIN digits c CROSS JOIN digits d) SELECT dt AS AddedDate,YEAR(dt) AS AddedYear,MONTH(dt) AS MonthNumber,MONTHNAME(dt) AS MonthName, DATE_FORMAT(dt,'%Y-%m') AS YearMonth,QUARTER(dt) AS QuarterNumber FROM dates WHERE dt<hi\"])"
+            }
+          }
+        ],
+        "dataCategory": "Time"
+      },
+      {
+        "name": "Genre",
+        "isHidden": false,
+        "columns": [
+          {
+            "name": "GenreKey",
+            "sourceColumn": "GenreKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "GenreName",
+            "sourceColumn": "GenreName",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Genre",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "MySQL.Database(MySQLServer, \"netflix_analytics\", [Query=\"WITH numbered AS (SELECT genre AS label,DENSE_RANK() OVER(ORDER BY BINARY genre) AS idx FROM (SELECT DISTINCT genre FROM show_genre) labels) SELECT idx AS GenreKey,CASE WHEN COUNT(*) OVER(PARTITION BY label COLLATE utf8mb4_unicode_ci)>1 THEN CONCAT(label,' [',idx,']') ELSE label END AS GenreName FROM numbered\"])"
+            }
+          }
+        ]
+      },
+      {
+        "name": "TitleGenre",
+        "isHidden": true,
+        "columns": [
+          {
+            "name": "ShowID",
+            "sourceColumn": "ShowID",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "GenreKey",
+            "sourceColumn": "GenreKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "TitleGenre",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "MySQL.Database(MySQLServer, \"netflix_analytics\", [Query=\"WITH numbered AS (SELECT genre AS label,DENSE_RANK() OVER(ORDER BY BINARY genre) AS idx FROM (SELECT DISTINCT genre FROM show_genre) labels) SELECT s.show_id AS ShowID,n.idx AS GenreKey FROM show_genre s JOIN numbered n ON n.label=s.genre\"])"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Country",
+        "isHidden": false,
+        "columns": [
+          {
+            "name": "CountryKey",
+            "sourceColumn": "CountryKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "CountryName",
+            "sourceColumn": "CountryName",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Country",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "MySQL.Database(MySQLServer, \"netflix_analytics\", [Query=\"WITH numbered AS (SELECT country AS label,DENSE_RANK() OVER(ORDER BY BINARY country) AS idx FROM (SELECT DISTINCT country FROM show_country) labels) SELECT idx AS CountryKey,CASE WHEN COUNT(*) OVER(PARTITION BY label COLLATE utf8mb4_unicode_ci)>1 THEN CONCAT(label,' [',idx,']') ELSE label END AS CountryName FROM numbered\"])"
+            }
+          }
+        ]
+      },
+      {
+        "name": "TitleCountry",
+        "isHidden": true,
+        "columns": [
+          {
+            "name": "ShowID",
+            "sourceColumn": "ShowID",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "CountryKey",
+            "sourceColumn": "CountryKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "TitleCountry",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "MySQL.Database(MySQLServer, \"netflix_analytics\", [Query=\"WITH numbered AS (SELECT country AS label,DENSE_RANK() OVER(ORDER BY BINARY country) AS idx FROM (SELECT DISTINCT country FROM show_country) labels) SELECT s.show_id AS ShowID,n.idx AS CountryKey FROM show_country s JOIN numbered n ON n.label=s.country\"])"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Actor",
+        "isHidden": false,
+        "columns": [
+          {
+            "name": "ActorKey",
+            "sourceColumn": "ActorKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ActorName",
+            "sourceColumn": "ActorName",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Actor",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "MySQL.Database(MySQLServer, \"netflix_analytics\", [Query=\"WITH numbered AS (SELECT actor AS label,DENSE_RANK() OVER(ORDER BY BINARY actor) AS idx FROM (SELECT DISTINCT actor FROM show_actor) labels) SELECT idx AS ActorKey,CASE WHEN COUNT(*) OVER(PARTITION BY label COLLATE utf8mb4_unicode_ci)>1 THEN CONCAT(label,' [',idx,']') ELSE label END AS ActorName FROM numbered\"])"
+            }
+          }
+        ]
+      },
+      {
+        "name": "TitleActor",
+        "isHidden": true,
+        "columns": [
+          {
+            "name": "ShowID",
+            "sourceColumn": "ShowID",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ActorKey",
+            "sourceColumn": "ActorKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "TitleActor",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "MySQL.Database(MySQLServer, \"netflix_analytics\", [Query=\"WITH numbered AS (SELECT actor AS label,DENSE_RANK() OVER(ORDER BY BINARY actor) AS idx FROM (SELECT DISTINCT actor FROM show_actor) labels) SELECT s.show_id AS ShowID,n.idx AS ActorKey FROM show_actor s JOIN numbered n ON n.label=s.actor\"])"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Director",
+        "isHidden": false,
+        "columns": [
+          {
+            "name": "DirectorKey",
+            "sourceColumn": "DirectorKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "DirectorName",
+            "sourceColumn": "DirectorName",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Director",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "MySQL.Database(MySQLServer, \"netflix_analytics\", [Query=\"WITH numbered AS (SELECT director AS label,DENSE_RANK() OVER(ORDER BY BINARY director) AS idx FROM (SELECT DISTINCT director FROM show_director) labels) SELECT idx AS DirectorKey,CASE WHEN COUNT(*) OVER(PARTITION BY label COLLATE utf8mb4_unicode_ci)>1 THEN CONCAT(label,' [',idx,']') ELSE label END AS DirectorName FROM numbered\"])"
+            }
+          }
+        ]
+      },
+      {
+        "name": "TitleDirector",
+        "isHidden": true,
+        "columns": [
+          {
+            "name": "ShowID",
+            "sourceColumn": "ShowID",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "DirectorKey",
+            "sourceColumn": "DirectorKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "TitleDirector",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "MySQL.Database(MySQLServer, \"netflix_analytics\", [Query=\"WITH numbered AS (SELECT director AS label,DENSE_RANK() OVER(ORDER BY BINARY director) AS idx FROM (SELECT DISTINCT director FROM show_director) labels) SELECT s.show_id AS ShowID,n.idx AS DirectorKey FROM show_director s JOIN numbered n ON n.label=s.director\"])"
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "dc1da80f-a8f5-5152-847c-f215c9c3cbe5",
+        "fromTable": "Performance",
+        "fromColumn": "ShowID",
+        "toTable": "Title",
+        "toColumn": "ShowID",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "487face4-fd57-54bc-941f-e1799900c25e",
+        "fromTable": "Performance",
+        "fromColumn": "AddedDate",
+        "toTable": "Calendar",
+        "toColumn": "AddedDate",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "d90238b2-66f8-55a6-95d1-170ed9315aeb",
+        "fromTable": "TitleGenre",
+        "fromColumn": "ShowID",
+        "toTable": "Title",
+        "toColumn": "ShowID",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "bothDirections",
+        "isActive": true
+      },
+      {
+        "name": "bfff3d4e-8ed0-5ac4-a057-0bf228cb0849",
+        "fromTable": "TitleGenre",
+        "fromColumn": "GenreKey",
+        "toTable": "Genre",
+        "toColumn": "GenreKey",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "ae523d64-58ba-59fc-8cdf-57fbe13c5f73",
+        "fromTable": "TitleCountry",
+        "fromColumn": "ShowID",
+        "toTable": "Title",
+        "toColumn": "ShowID",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "bothDirections",
+        "isActive": true
+      },
+      {
+        "name": "ad2fc909-26be-5af0-bcbb-bd37c98e7c62",
+        "fromTable": "TitleCountry",
+        "fromColumn": "CountryKey",
+        "toTable": "Country",
+        "toColumn": "CountryKey",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "a6396ae5-54fd-5230-aa25-b75dcbf6551c",
+        "fromTable": "TitleActor",
+        "fromColumn": "ShowID",
+        "toTable": "Title",
+        "toColumn": "ShowID",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "bothDirections",
+        "isActive": true
+      },
+      {
+        "name": "ea430236-95e0-5462-9a4a-1a2e1d7cd6ae",
+        "fromTable": "TitleActor",
+        "fromColumn": "ActorKey",
+        "toTable": "Actor",
+        "toColumn": "ActorKey",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "38534ccb-cca2-543a-ac6d-ab00c366c927",
+        "fromTable": "TitleDirector",
+        "fromColumn": "ShowID",
+        "toTable": "Title",
+        "toColumn": "ShowID",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "bothDirections",
+        "isActive": true
+      },
+      {
+        "name": "02a569c5-781c-5b1d-9134-d4d53fd27b8f",
+        "fromTable": "TitleDirector",
+        "fromColumn": "DirectorKey",
+        "toTable": "Director",
+        "toColumn": "DirectorKey",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      }
+    ],
+    "expressions": [
+      {
+        "name": "MySQLServer",
+        "kind": "m",
+        "expression": "\"localhost\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

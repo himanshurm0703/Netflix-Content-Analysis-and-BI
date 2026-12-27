@@ -1,0 +1,20 @@
+// Run in DAX Query View after a full refresh. Expected values in README.
+DEFINE
+ MEASURE 'Performance'[Check Titles] = COUNTROWS('Performance')
+ MEASURE 'Performance'[Check Spend] = SUM('Performance'[ProductionM]) + SUM('Performance'[MarketingM])
+ MEASURE 'Performance'[Check Profit] = SUM('Performance'[RevenueM]) - [Check Spend]
+EVALUATE
+ROW(
+ "Titles", [Check Titles],
+ "Spend M", [Check Spend],
+ "Profit M", [Check Profit],
+ "Added in 2020", CALCULATE([Check Titles], 'Calendar'[AddedYear] = 2020),
+ "Rajiv Chilaka", CALCULATE([Check Titles], 'Director'[DirectorName] = "Rajiv Chilaka"),
+ "Anupam Kher Indian movies", CALCULATE([Check Titles], 'Country'[CountryName] = "India",
+ 'Actor'[ActorName] = "Anupam Kher", 'Title'[FormatType] = "Movie")
+)
+EVALUATE
+CALCULATETABLE(
+ ROW("Titles", [Check Titles], "Spend M", [Check Spend], "Profit M", [Check Profit]),
+ 'Country'[CountryName] = "India", 'Genre'[GenreName] IN {"Dramas","Comedies"}
+)
