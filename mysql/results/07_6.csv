@@ -1,0 +1,14 @@
+genre,titles,roi_pct,profitable_pct,benchmark_roi_pct,benchmark_hit_pct
+Classic Movies,116,146.17,93.10,128.09,92.86
+Sports Movies,219,138.84,94.06,128.09,92.86
+LGBTQ Movies,102,137.37,96.08,128.09,92.86
+Kids' TV,451,137.17,93.13,128.09,92.86
+Spanish-Language TV Shows,174,135.96,93.68,128.09,92.86
+Reality TV,255,135.82,93.73,128.09,92.86
+Romantic TV Shows,370,132.51,94.59,128.09,92.86
+Korean TV Shows,151,131.60,96.69,128.09,92.86
+Romantic Movies,616,131.01,93.51,128.09,92.86
+Thrillers,575,130.83,95.83,128.09,92.86
+Anime Series,176,130.46,94.89,128.09,92.86
+International TV Shows,1351,128.17,93.78,128.09,92.86
+Independent Movies,756,128.16,93.12,128.09,92.86
