@@ -1,0 +1,16 @@
+// Run after refresh. Compare against report-tests.md.
+EVALUATE
+ROW("2020", [Added 2020], "2021", [Added 2021],
+    "Movies", [FilmCount], "TV", [SeriesCount], "Tags", [Selected tags],
+    "Review", [Review Titles], "Loss", [Review Loss M],
+    "Leading genre", [Pilot lead], "Spread", [Pilot spread])
+EVALUATE
+SUMMARIZECOLUMNS('ReviewBand'[MinimumM], "Titles", [Band count],
+    "Loss B", [Band loss], "Share", [Band share])
+ORDER BY 'ReviewBand'[MinimumM]
+EVALUATE
+CALCULATETABLE(ROW("Titles",[Titles],"Films",[FilmCount],"Series",[SeriesCount]),
+    'Title'[Rating]="TV-MA")
+EVALUATE
+SUMMARIZECOLUMNS('Genre'[GenreName],"Titles",[Pilot titles],"ROI",[Pilot ROI],"Profitable",[Pilot hit])
+ORDER BY [ROI] DESC

@@ -10,3 +10,4 @@ PASS  Title -> TitleDirector  ShowID: 8,807 keys, 6,977 rows, 0 nulls
 PASS  Director -> TitleDirector  DirectorKey: 4,993 keys, 6,977 rows, 0 nulls
 India AND (Dramas OR Comedies) | titles, spend and profit in USD millions: 809 82101.00 103508.00
 PASS  calendar, unique title grain, genre weights, investment, actor, director and date checks
+PASS  matched dates, TV-MA breakdown and all three budget cutoffs

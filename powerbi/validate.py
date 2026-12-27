@@ -22,6 +22,9 @@ for i,t in enumerate(model['tables']):
     name = t['name']
     cols = [c['sourceColumn'] for c in t['columns']]
     types[name] = {c['name']:c['dataType'] for c in t['columns']}
+    if name=='ReviewBand':
+        assert '{{90},{100},{110}}' in t['partitions'][0]['source']['expression']
+        continue
     if args.exports:
         with (args.exports/f'result{i}').open(encoding='utf8',newline='') as f:
             rows = list(csv.reader(f,delimiter='\t',escapechar=chr(92),quoting=csv.QUOTE_NONE))
@@ -35,7 +38,7 @@ for i,t in enumerate(model['tables']):
         rows = [[None if x is None else str(x) for x in row] for row in cur.fetchall()]
     data[name] = [dict(zip(cols,row,strict=True)) for row in rows]
 if not args.exports: con.close()
-assert len(data)==11 and len(model['relationships'])==10
+assert len(model['tables'])==12 and len(data)==11 and len(model['relationships'])==10
 expected = {('Performance','Title','ShowID'),('Performance','Calendar','AddedDate')}
 dims = ['Genre','Country','Actor','Director']
 for d in dims:
@@ -81,3 +84,17 @@ ids = selected('Country','India') & selected('Genre','Dramas','Comedies')
 assert totals(ids)==(809,82101,103508)
 print('India AND (Dramas OR Comedies) | titles, spend and profit in USD millions:', *totals(ids))
 print('PASS  calendar, unique title grain, genre weights, investment, actor, director and date checks')
+# Report-specific data baselines. These independently check inputs, not DAX evaluation.
+months = Counter(row['AddedDate'][:7] for row in fact.values() if row['AddedDate'] and row['AddedDate'][5:] <= '09-25')
+assert [sum(months[f'{y}-{m:02}'] for m in range(1,10)) for y in [2020,2021]]==[1363,1498]
+assert Counter(x['Rating'] for x in data['Title'])['TV-MA']==3207
+assert Counter(x['FormatType'] for x in data['Title'] if x['Rating']=='TV-MA')=={'Movie':2062,'TV Show':1145}
+losses=[]
+for x in fact.values():
+    spend=Decimal(x['ProductionM'])+Decimal(x['MarketingM'])
+    loss=spend-Decimal(x['RevenueM'])
+    if loss>0: losses.append((spend,loss))
+for cutoff,num,amount in [(90,374,6090),(100,333,5477),(110,293,4791)]:
+    queue=[loss for spend,loss in losses if spend>=cutoff]
+    assert (len(queue),sum(queue))==(num,amount)
+print('PASS  matched dates, TV-MA breakdown and all three budget cutoffs')

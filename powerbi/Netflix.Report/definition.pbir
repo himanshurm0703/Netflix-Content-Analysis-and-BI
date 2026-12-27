@@ -1,8 +1,1 @@
-{
-  "version": "1.0",
-  "datasetReference": {
-    "byPath": {
-      "path": "../Netflix.SemanticModel"
-    }
-  }
-}
+{"version":"4.0","datasetReference":{"byPath":{"path":"../Netflix.SemanticModel"}}}

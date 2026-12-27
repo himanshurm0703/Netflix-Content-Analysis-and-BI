@@ -1,11 +1,21 @@
-# Netflix | Power BI semantic model
+# Netflix | Interactive Power BI report
 
 [Project](Netflix.pbip) · [Model](Netflix.SemanticModel/model.bim) · [Test results](validation.txt) · [Desktop checks](checks.dax)
+
+## Report guide
+
+- **Executive overview** compares additions for January 1 through September 25 in 2020 and 2021, plus format mix, production credits, returns and the loss review group.
+- **Content & audience** compares genre and maturity tags with engagement by format. Hover over a rating bar for the movie and TV split. Peak-region counts describe title metadata, not local views.
+- **Financial performance** screens qualifying genres and compares losses at three spending cutoffs. ReviewBand is an intentionally disconnected three-row scenario table. The $100M headline stays fixed when comparing cutoffs.
+
+The navigation labels, panel frames and headings are part of the approved background artwork. KPI values, charts, slicers, tables and insight values are native report objects. Page actions overlay the navigation and Reset labels. Reset targets the three slicers. Click empty canvas to clear a selected chart point. In Desktop edit mode use Ctrl+click for buttons.
+
+See [KPI definitions](KPIs.md) and [report test results](report-tests.md). The snapshot ends on 25 September 2021. Update the two comparison measures and date labels together if changing snapshots. Costs and viewing figures are illustrative.
 
 ## Open and refresh
 
 1. Download the whole branch and preserve the folder structure. Prepare the [MySQL database](../mysql/README.md) on a reachable MySQL 8 server. The model reads seven tables in netflix_analytics. No phase 7 view is required.
-2. Open Netflix.pbip in Power BI Desktop with project support and the MySQL connector installed. The single blank report page is reserved for dashboard work.
+2. Open Netflix.pbip in Power BI Desktop with project support and the MySQL connector installed. The three report pages share synchronized format, country and genre slicers. A fourth hidden page provides rating details.
 3. Set the MySQLServer parameter if the database is outside localhost. Authenticate using a read-only account and review the native SELECT queries. Refresh all tables against the same snapshot. No cached data or credentials are committed.
 4. In Model view inspect the relationships below. Run checks.dax in DAX Query View. The desktop checks remain pending because the build ran on Linux.
 

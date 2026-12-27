@@ -248,6 +248,328 @@
             "description": "Allocated profit divided by equally allocated spend.",
             "expression": "VAR AllocatedSpend = SUMX(VALUES('Title'[ShowID]),\n    VAR SelectedTags = CALCULATE(COUNTROWS('TitleGenre'))\n    VAR AllTags = CALCULATE(MAX('Performance'[GenreCount]))\n    RETURN [Spend M] * DIVIDE(SelectedTags, AllTags))\nRETURN DIVIDE([Allocated Profit M], AllocatedSpend)",
             "formatString": "0.00%;-0.00%;0.00%"
+          },
+          {
+            "name": "Scope",
+            "expression": "IF(ISFILTERED('Genre'[GenreName]) || ISFILTERED('Country'[CountryName]) || ISFILTERED('Title'[FormatType]), \"Filtered\", \"All titles\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "FilmCount",
+            "expression": "CALCULATE([Titles], KEEPFILTERS('Title'[FormatType] = \"Movie\"))",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "#,0"
+          },
+          {
+            "name": "FilmMinutes",
+            "expression": "CALCULATE([Weighted Watch Minutes], KEEPFILTERS('Title'[FormatType] = \"Movie\"))",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "0.00\" min\""
+          },
+          {
+            "name": "SeriesCount",
+            "expression": "CALCULATE([Titles], KEEPFILTERS('Title'[FormatType] = \"TV Show\"))",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "#,0"
+          },
+          {
+            "name": "SeriesMinutes",
+            "expression": "CALCULATE([Weighted Watch Minutes], KEEPFILTERS('Title'[FormatType] = \"TV Show\"))",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "0.00\" min\""
+          },
+          {
+            "name": "Mix label",
+            "expression": "FORMAT(COALESCE([FilmCount],0),\"#,0\") & \" movies · \" & FORMAT(COALESCE([SeriesCount],0),\"#,0\") & \" shows\"",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Film share",
+            "expression": "IF([Titles]>0,FORMAT(DIVIDE(COALESCE([FilmCount],0),[Titles]),\"0.0%\") & \" of titles\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Series share",
+            "expression": "IF([Titles]>0,FORMAT(DIVIDE(COALESCE([SeriesCount],0),[Titles]),\"0.0%\") & \" of titles\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Selected tags",
+            "expression": "CALCULATE(DISTINCTCOUNT('TitleGenre'[GenreKey]),TREATAS(VALUES('Performance'[ShowID]),'TitleGenre'[ShowID]))",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Time delta",
+            "expression": "VAR gap = [SeriesMinutes]-[FilmMinutes] RETURN IF(ISBLANK([SeriesMinutes]) || ISBLANK([FilmMinutes]),\"Single format\",FORMAT(gap,\"▲ 0.00;▼ 0.00;0.00\") & \" min vs movies\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Minutes label",
+            "expression": "IF([Titles]>0,FORMAT([Weighted Watch Minutes],\"0.00\") & \" min\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Views label",
+            "expression": "IF([Titles]>0,FORMAT([Views M]/1000,\"0.00\") & \"B\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Spend label",
+            "expression": "IF([Titles]>0,\"$\" & FORMAT([Spend M]/1000,\"#,0.00\") & \"B\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Profit label",
+            "expression": "IF([Titles]>0,\"$\" & FORMAT([Estimated Profit M]/1000000,\"0.00\") & \"T\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Loss label",
+            "expression": "IF([Titles]>0,\"$\" & FORMAT([Review Loss M]/1000,\"0.00\") & \"B\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Added 2020",
+            "expression": "CALCULATE([Catalog Additions], 'Calendar'[AddedYear]=2020, KEEPFILTERS('Calendar'[AddedDate]<=DATE(2020,9,25)))",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Added 2021",
+            "expression": "CALCULATE([Catalog Additions], 'Calendar'[AddedYear]=2021, KEEPFILTERS('Calendar'[AddedDate]<=DATE(2021,9,25)))",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Adds comparison",
+            "expression": "VAR gap = [Added 2021]-[Added 2020] RETURN IF([Added 2020]>0,FORMAT(gap,\"▲ #,0;▼ #,0;0\") & \" vs prior period\",\"No prior period\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "ROI comparison",
+            "expression": "VAR movieROI = CALCULATE([ROI %],KEEPFILTERS('Title'[FormatType]=\"Movie\"))\nVAR tvROI = CALCULATE([ROI %],KEEPFILTERS('Title'[FormatType]=\"TV Show\"))\nRETURN IF(ISBLANK(movieROI)||ISBLANK(tvROI),\"Single format selected\", IF(tvROI>=movieROI,\"TV\",\"Movies\") & \" ahead by \" & FORMAT(ABS(tvROI-movieROI)*100,\"0.00\") & \" pp\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Rating label",
+            "expression": "SELECTEDVALUE('Title'[Rating],\"Rating mix\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Rating share",
+            "expression": "DIVIDE([Titles],CALCULATE([Titles],REMOVEFILTERS('Title'[Rating])))",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Gross loss",
+            "expression": "SUMX('Performance',MAX(0,'Performance'[ProductionM]+'Performance'[MarketingM]-'Performance'[RevenueM]))",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Loss headline",
+            "expression": "IF([Titles]>0,[Loss label] & \" in losses\",\"No matching titles\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Review note",
+            "expression": "IF([Gross loss]>0,FORMAT([Review Titles],\"#,0\") & \" titles · \" & FORMAT(DIVIDE([Review Loss M],[Gross loss]),\"0.00%\") & \" of gross losses\",\"No losses in selection\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Budget action",
+            "expression": "IF([Review Titles]>0,\"Check rights costs before renewal.\",\"No high-cost losses to review.\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Review count label",
+            "expression": "FORMAT([Review Titles],\"#,0\") & \" titles at ≥ $100M\"",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Audience lead",
+            "expression": "VAR topTag = TOPN(1,FILTER(VALUES('Genre'[GenreName]),[Titles]>0),[Titles],DESC,'Genre'[GenreName],ASC)\nRETURN COALESCE(MAXX(topTag,'Genre'[GenreName]),\"No matching titles\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Audience note",
+            "expression": "VAR tagName = [Audience lead]\nVAR markets = FILTER(VALUES('Performance'[PeakRegion]), [Titles]>0)\nVAR wins = SUMX(markets,\n    VAR best = MAXX(VALUES('Genre'[GenreName]),[Titles])\n    VAR currentTag = CALCULATE([Titles],KEEPFILTERS('Genre'[GenreName]=tagName))\n    RETURN IF(currentTag=best,1,0))\nRETURN IF([Titles]>0, \"Leads in \" & FORMAT(wins,\"0\") & \" of \" & FORMAT(COUNTROWS(markets),\"0\") & \" peak-region groups\",\"No coverage\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Audience advice",
+            "expression": "\"Check local views before buying rights.\"",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Band count",
+            "expression": "VAR cutoff = SELECTEDVALUE('ReviewBand'[MinimumM],100)\nVAR queue = FILTER('Performance','Performance'[ProductionM]+'Performance'[MarketingM]>=cutoff && 'Performance'[RevenueM]<'Performance'[ProductionM]+'Performance'[MarketingM])\nRETURN COALESCE(COUNTROWS(queue),0)",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Band loss",
+            "expression": "VAR cutoff = SELECTEDVALUE('ReviewBand'[MinimumM],100)\nVAR queue = FILTER('Performance','Performance'[ProductionM]+'Performance'[MarketingM]>=cutoff && 'Performance'[RevenueM]<'Performance'[ProductionM]+'Performance'[MarketingM])\nRETURN COALESCE(SUMX(queue,'Performance'[ProductionM]+'Performance'[MarketingM]-'Performance'[RevenueM])/1000,0)",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "\"$\"0.00\"B\""
+          },
+          {
+            "name": "Band share",
+            "expression": "VAR cutoff = SELECTEDVALUE('ReviewBand'[MinimumM],100)\nVAR queue = FILTER('Performance','Performance'[ProductionM]+'Performance'[MarketingM]>=cutoff && 'Performance'[RevenueM]<'Performance'[ProductionM]+'Performance'[MarketingM])\nRETURN COALESCE(DIVIDE(SUMX(queue,'Performance'[ProductionM]+'Performance'[MarketingM]-'Performance'[RevenueM]),[Gross loss]),0)",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Top Countries",
+            "expression": "VAR leaders = TOPN(5,ALLSELECTED('Country'[CountryName]),[Titles],DESC,'Country'[CountryName],ASC)\n RETURN IF(CONTAINS(leaders,'Country'[CountryName],SELECTEDVALUE('Country'[CountryName])) && [Titles]>0,[Titles])",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Top Genres",
+            "expression": "VAR leaders = TOPN(6,ALLSELECTED('Genre'[GenreName]),[Titles],DESC,'Genre'[GenreName],ASC)\n RETURN IF(CONTAINS(leaders,'Genre'[GenreName],SELECTEDVALUE('Genre'[GenreName])) && [Titles]>0,[Titles])",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Top Ratings",
+            "expression": "VAR leaders = TOPN(5,ALLSELECTED('Title'[Rating]),[Titles],DESC,'Title'[Rating],ASC)\n RETURN IF(CONTAINS(leaders,'Title'[Rating],SELECTEDVALUE('Title'[Rating])) && [Titles]>0,[Titles])",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Top Losses",
+            "expression": "VAR leaders = TOPN(5,ALLSELECTED('Title'[TitleName]),[Review Loss M],DESC,'Title'[TitleName],ASC)\n RETURN IF(CONTAINS(leaders,'Title'[TitleName],SELECTEDVALUE('Title'[TitleName])) && [Review Loss M]>0,[Review Loss M])",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Eligible titles",
+            "expression": "CALCULATE([Titles], 'Title'[ReviewFlag]=0)",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Eligible ROI",
+            "expression": "CALCULATE([Allocated ROI %], 'Title'[ReviewFlag]=0)",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Eligible hit",
+            "expression": "CALCULATE([Profitable Titles %], 'Title'[ReviewFlag]=0)",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Baseline ROI",
+            "expression": "CALCULATE([Eligible ROI], REMOVEFILTERS('Genre'))",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Baseline hit",
+            "expression": "CALCULATE([Eligible hit], REMOVEFILTERS('Genre'))",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Qualifies",
+            "expression": "IF([Eligible titles]>=100 && [Eligible ROI]>[Baseline ROI] && [Eligible hit]>[Baseline hit],1)",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Shortlist rank",
+            "expression": "VAR tags = FILTER(ALLSELECTED('Genre'[GenreName]),[Qualifies]=1)\nVAR chosen = TOPN(5,tags,[Eligible ROI],DESC,'Genre'[GenreName],ASC)\nRETURN IF(CONTAINS(chosen,'Genre'[GenreName],SELECTEDVALUE('Genre'[GenreName])),1)",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Pilot titles",
+            "expression": "IF([Shortlist rank]=1,[Eligible titles])",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "#,0"
+          },
+          {
+            "name": "Pilot hit",
+            "expression": "IF([Shortlist rank]=1,[Eligible hit])",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Pilot ROI",
+            "expression": "IF([Shortlist rank]=1,[Eligible ROI])",
+            "displayFolder": "Dashboard",
+            "isHidden": true,
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Pilot lead",
+            "expression": "VAR winner = TOPN(1,FILTER(VALUES('Genre'[GenreName]),[Qualifies]=1),[Eligible ROI],DESC,'Genre'[GenreName],ASC)\nRETURN COALESCE(MAXX(winner,'Genre'[GenreName]),\"No qualifying genre\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Pilot spread",
+            "expression": "VAR winner = TOPN(1,FILTER(VALUES('Genre'[GenreName]),[Qualifies]=1),[Eligible ROI],DESC,'Genre'[GenreName],ASC)\nRETURN IF(COUNTROWS(winner)>0,\"▲ \" & FORMAT(100*(MAXX(winner,[Eligible ROI])-[Baseline ROI]),\"0.00\") & \" pp above benchmark\",\"Try a broader selection.\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Pilot advice",
+            "expression": "IF([Pilot lead]=\"No qualifying genre\",\"Minimum sample is 100 titles.\",\"Pilot a small batch before scaling.\")",
+            "displayFolder": "Dashboard",
+            "isHidden": true
+          },
+          {
+            "name": "Budget caption",
+            "expression": "\"Spend ≥ $100M and loss\"",
+            "displayFolder": "Dashboard",
+            "isHidden": true
           }
         ]
       },
@@ -549,6 +871,28 @@
             "source": {
               "type": "m",
               "expression": "MySQL.Database(MySQLServer, \"netflix_analytics\", [Query=\"WITH numbered AS (SELECT director AS label,DENSE_RANK() OVER(ORDER BY BINARY director) AS idx FROM (SELECT DISTINCT director FROM show_director) labels) SELECT s.show_id AS ShowID,n.idx AS DirectorKey FROM show_director s JOIN numbered n ON n.label=s.director\"])"
+            }
+          }
+        ]
+      },
+      {
+        "name": "ReviewBand",
+        "columns": [
+          {
+            "name": "MinimumM",
+            "sourceColumn": "MinimumM",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "formatString": "\"$\"0\"M\""
+          }
+        ],
+        "partitions": [
+          {
+            "name": "ReviewBand",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "#table(type table [MinimumM = Int64.Type], {{90},{100},{110}})"
             }
           }
         ]
