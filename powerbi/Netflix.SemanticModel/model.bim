@@ -156,6 +156,99 @@
               "expression": "MySQL.Database(MySQLServer, \"netflix_analytics\", [Query=\"SELECT n.show_id AS ShowID,n.date_added AS AddedDate,v.peak_region AS PeakRegion, c.production_cost_million_usd AS ProductionM,c.marketing_cost_million_usd AS MarketingM, c.estimated_revenue_million_usd AS RevenueM,v.total_views_millions AS ViewsM,v.avg_watch_time_minutes AS WatchMinutes, g.tag_count AS GenreCount FROM netflix n JOIN netflix_content_costs c USING(show_id) JOIN netflix_viewership v USING(show_id) JOIN (SELECT show_id,COUNT(*) AS tag_count FROM show_genre GROUP BY show_id) g USING(show_id)\"])"
             }
           }
+        ],
+        "measures": [
+          {
+            "name": "Titles",
+            "displayFolder": "Catalog",
+            "description": "Distinct title IDs in the current selection.",
+            "expression": "DISTINCTCOUNT('Performance'[ShowID])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Catalog Additions",
+            "displayFolder": "Catalog",
+            "description": "Records with a known addition date.",
+            "expression": "COUNT('Performance'[AddedDate])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Additions YoY %",
+            "displayFolder": "Catalog",
+            "description": "Latest visible year through the snapshot cutoff vs the same prior-year dates. Use with addition year only.",
+            "expression": "VAR Cutoff = CALCULATE(MAX('Performance'[AddedDate]), REMOVEFILTERS())\nVAR Y = MAX('Calendar'[AddedYear])\nVAR LastDay = MIN(DATE(Y,12,31), Cutoff)\nVAR ThisYearCount =\n    CALCULATE([Catalog Additions], FILTER(ALL('Calendar'),\n        'Calendar'[AddedDate] >= DATE(Y,1,1) && 'Calendar'[AddedDate] <= LastDay))\nVAR PriorCount =\n    CALCULATE([Catalog Additions], FILTER(ALL('Calendar'),\n        'Calendar'[AddedDate] >= DATE(Y-1,1,1) && 'Calendar'[AddedDate] <= EDATE(LastDay,-12)))\nRETURN\n    IF(NOT ISBLANK(Y) && Y <= YEAR(Cutoff) &&\n        NOT ISFILTERED('Calendar'[AddedDate]) && NOT ISFILTERED('Calendar'[MonthNumber]) &&\n        NOT ISFILTERED('Calendar'[MonthName]) && NOT ISFILTERED('Calendar'[YearMonth]) &&\n        NOT ISFILTERED('Calendar'[QuarterNumber]),\n        DIVIDE(ThisYearCount - PriorCount, PriorCount))",
+            "formatString": "0.00%;-0.00%;0.00%"
+          },
+          {
+            "name": "Spend M",
+            "displayFolder": "Investment",
+            "description": "Production plus marketing in USD millions.",
+            "expression": "SUM('Performance'[ProductionM]) + SUM('Performance'[MarketingM])",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Estimated Profit M",
+            "displayFolder": "Investment",
+            "description": "Estimated revenue less spend in USD millions.",
+            "expression": "SUM('Performance'[RevenueM]) - [Spend M]",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "ROI %",
+            "displayFolder": "Investment",
+            "description": "Ratio of aggregate profit to aggregate spend.",
+            "expression": "DIVIDE([Estimated Profit M], [Spend M])",
+            "formatString": "0.00%;-0.00%;0.00%"
+          },
+          {
+            "name": "Profitable Titles %",
+            "displayFolder": "Investment",
+            "description": "Fraction with strictly positive estimated profit.",
+            "expression": "DIVIDE(\n    COALESCE(COUNTROWS(FILTER('Performance',\n        'Performance'[RevenueM] > 'Performance'[ProductionM] + 'Performance'[MarketingM])), 0),\n    [Titles])",
+            "formatString": "0.00%;-0.00%;0.00%"
+          },
+          {
+            "name": "Views M",
+            "displayFolder": "Audience",
+            "description": "Global views in millions, including when grouped by peak region.",
+            "expression": "SUM('Performance'[ViewsM])",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Weighted Watch Minutes",
+            "displayFolder": "Audience",
+            "description": "Mean watch time weighted by title views.",
+            "expression": "DIVIDE(SUMX('Performance', 'Performance'[ViewsM] * 'Performance'[WatchMinutes]), [Views M])",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Review Titles",
+            "displayFolder": "Budget review",
+            "description": "Loss-making titles with spend of at least USD 100 million.",
+            "expression": "COALESCE(COUNTROWS(FILTER('Performance',\n    'Performance'[ProductionM] + 'Performance'[MarketingM] >= 100 &&\n    'Performance'[RevenueM] < 'Performance'[ProductionM] + 'Performance'[MarketingM])), 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Review Loss M",
+            "displayFolder": "Budget review",
+            "description": "Positive magnitude of estimated losses for the review group in USD millions.",
+            "expression": "COALESCE(SUMX(FILTER('Performance',\n    'Performance'[ProductionM] + 'Performance'[MarketingM] >= 100 &&\n    'Performance'[RevenueM] < 'Performance'[ProductionM] + 'Performance'[MarketingM]),\n    'Performance'[ProductionM] + 'Performance'[MarketingM] - 'Performance'[RevenueM]), 0)",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Allocated Profit M",
+            "displayFolder": "Genre allocation",
+            "description": "Profit in USD millions split equally across genre tags.",
+            "expression": "SUMX(VALUES('Title'[ShowID]),\n    VAR SelectedTags = CALCULATE(COUNTROWS('TitleGenre'))\n    VAR AllTags = CALCULATE(MAX('Performance'[GenreCount]))\n    RETURN [Estimated Profit M] * DIVIDE(SelectedTags, AllTags))",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Allocated ROI %",
+            "displayFolder": "Genre allocation",
+            "description": "Allocated profit divided by equally allocated spend.",
+            "expression": "VAR AllocatedSpend = SUMX(VALUES('Title'[ShowID]),\n    VAR SelectedTags = CALCULATE(COUNTROWS('TitleGenre'))\n    VAR AllTags = CALCULATE(MAX('Performance'[GenreCount]))\n    RETURN [Spend M] * DIVIDE(SelectedTags, AllTags))\nRETURN DIVIDE([Allocated Profit M], AllocatedSpend)",
+            "formatString": "0.00%;-0.00%;0.00%"
+          }
         ]
       },
       {

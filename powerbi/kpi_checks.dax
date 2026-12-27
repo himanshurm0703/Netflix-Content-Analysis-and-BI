@@ -1,0 +1,16 @@
+// Run after refresh in DAX Query View. Percentages are returned on a 0-100 scale.
+EVALUATE
+ROW(
+ "Titles", [Titles], "Additions", [Catalog Additions],
+ "YoY", ROUND(100*[Additions YoY %],2),
+ "Spend", [Spend M], "Profit", [Estimated Profit M],
+ "ROI", ROUND(100*[ROI %],2), "Profitable", ROUND(100*[Profitable Titles %],2),
+ "Views", [Views M], "Minutes", ROUND([Weighted Watch Minutes],2),
+ "Review", [Review Titles], "Loss", [Review Loss M]
+)
+EVALUATE
+CALCULATETABLE(
+ ROW("Titles", [Titles], "Allocated profit", ROUND([Allocated Profit M],2),
+     "Allocated ROI", ROUND(100*[Allocated ROI %],2)),
+ 'Country'[CountryName]="India", 'Genre'[GenreName] IN {"Dramas","Comedies"}
+)
