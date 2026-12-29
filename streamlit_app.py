@@ -29,6 +29,25 @@ st.markdown("""<style>
 .budget tr:nth-child(3){background:#fad7d5;font-weight:bold}
 @media(max-width:1050px){.strip{grid-template-columns:repeat(3,1fr)}.hero{font-size:25px}}
 @media(max-width:680px){.strip{grid-template-columns:repeat(2,1fr)}.strip div:last-child{grid-column:span 2}.budget{font-size:14px}}
+.stApp{background:radial-gradient(ellipse at 98% 5%,#f6b9ad70,transparent 39%),radial-gradient(ellipse at 8% 62%,#e1b39c77,transparent 50%),linear-gradient(120deg,#fff8ef,#f7e8dc 75%,#f6d7cf);background-attachment:fixed}
+[data-testid=stHeader]{background:transparent}
+[data-testid=stSidebar]{background:radial-gradient(ellipse at top left,#513533,transparent 54%),linear-gradient(145deg,#1b1011,#120e10 55%,#432b2b);box-shadow:inset 0 0 18px #ffe3cf20,4px 0 22px #43162024;border:1px solid #ffffff47;border-radius:0 20px 20px 0}
+[data-testid=stSidebar] button p{font:bold 19px Georgia}
+[data-testid=stSidebar] button[kind=primary]{background:linear-gradient(120deg,#ba1025,#8b091bd9);box-shadow:inset 0 0 0 1px #ffaca170,0 5px 18px #96051d50}
+.hero img{border:2px solid #fff9;border-radius:14px;box-shadow:0 5px 13px #45211536}
+.strip{border-bottom:none;padding:13px 0 16px;gap:10px;margin-top:10px}
+.strip div,.strip div:last-child,.stMain [data-testid=stColumn]:has(h3),.st-key-viewmix,.stMain [data-baseweb=select]>div,.stMain [data-testid=stMultiSelect] [data-baseweb=select],.stMain button[kind=primary]{
+background:linear-gradient(140deg,#ffffff85,#fff9f337 58%,#ffffff64);border:1px solid #ffffffef;border-radius:18px;box-shadow:inset 0 1px 2px #fffc,0 7px 16px #6233251c;backdrop-filter:blur(16px);padding:14px;min-width:0}
+.strip div,.strip div:last-child{padding:15px 2px;transition:transform .2s}
+.strip div:hover{transform:translateY(-2px)}
+.strip strong{font-size:clamp(20px,2.7vw,50px)}
+.stMain [data-baseweb=select]>div,.stMain [data-testid=stMultiSelect] [data-baseweb=select],.stMain button[kind=primary]{padding:0;border-radius:10px;color:#251a19}
+.stMain button[kind=primary]{padding:7px 10px}
+.stMain button[kind=primary]:hover{background:#a50014;color:white}
+.stMain hr{visibility:hidden}
+.stMain h3{padding-bottom:6px}
+.stMain [data-testid=stExpander]{margin-top:14px}
+@media(max-width:760px){.strip{grid-template-columns:repeat(2,1fr)}.strip div:last-child{grid-column:span 2}.strip strong{font-size:23px}}
 </style>""",unsafe_allow_html=True)
 @st.cache_data
 def load():
@@ -71,6 +90,7 @@ def bars(s,mode='count'):
 def donut(s,colors):
     s=s[s>0]
     fig=go.Figure(go.Pie(labels=[f'{k}  {n:,}' for k,n in s.items()],values=s.tolist(),hole=.62,sort=False,marker=dict(colors=colors,line=dict(color='#fff9ef',width=2)),textinfo='percent',textposition='inside',hovertemplate='%{label} · %{percent}<extra></extra>'))
+    fig.add_annotation(x=.5,y=.5,text=f'<b>{s.sum():,}</b><br>Titles',font_size=16,showarrow=False)
     fig.update_layout(legend=dict(font_size=13),uniformtext=dict(minsize=11,mode='hide'))
     plot(fig)
 def reset():
@@ -160,13 +180,14 @@ elif i==1:
             st.subheader(label)
             s=f[k].str.split(',').explode().str.strip()
             bars(s[s!=''].value_counts(),'dots' if k=='director' else 'count')
-    st.subheader('Global views by format')
-    fig=go.Figure()
-    for name,x,color in [('Movies',movie,red),('TV shows',tv,'#f3adae')]:
-        n=x.views.sum()
-        if n:fig.add_bar(y=['Views'],x=[n],orientation='h',marker_color=color,text=[name+' '+pct(n,f.views.sum())],textposition='inside',insidetextanchor='middle',name=name)
-    fig.update_layout(barmode='stack',showlegend=False,xaxis_visible=False,yaxis_visible=False)
-    plot(fig,75)
+    with st.container(key='viewmix'):
+        st.subheader('Global views by format')
+        fig=go.Figure()
+        for name,x,color in [('Movies',movie,red),('TV shows',tv,'#f3adae')]:
+            n=x.views.sum()
+            if n:fig.add_bar(y=['Views'],x=[n],orientation='h',marker_color=color,text=[name+' '+pct(n,f.views.sum())],textposition='inside',insidetextanchor='middle',name=name)
+        fig.update_layout(barmode='stack',showlegend=False,xaxis_visible=False,yaxis_visible=False)
+        plot(fig,75)
     with st.expander('Engagement by format'):
         st.table(pd.DataFrame([{'Format':k,'Titles':len(x),'Views (millions)':f'{x.views.sum():,}','Minutes per view':avg(x)} for k,x in f.groupby('type')]).set_index('Format'))
         st.caption('Watch time is weighted by views. Titles can have multiple genres and production countries.')
