@@ -1,18 +1,34 @@
+import pandas as pd
 from pathlib import Path
 import streamlit as st
-import pandas as pd
-import altair as alt
-
-st.set_page_config(page_title="Netflix | Content analytics",layout="wide")
+import plotly.graph_objects as go
+import pycountry
+red='#a50014'
+ink='#201b1b'
+palette=[red,'#c32938','#d85259','#ea8a87','#ffbcb2','#353133']
+st.set_page_config(page_title="Netflix | Director’s Cut",layout="wide",initial_sidebar_state="expanded")
 st.markdown("""<style>
-.stApp, [data-testid=stHeader]{background:#101118;color:#f6f6fa}
-.stMainBlockContainer{max-width:1460px;padding:3.8rem 4%}
-h1,h2,h3,[data-testid=stMetricValue], [data-testid=stMetricLabel] p,label p,.stTabs button p{color:#fafafe!important}
-[data-testid=stCaptionContainer] p{color:#bfc1d0}
-[data-testid=stMetric]{background:linear-gradient(115deg,#20222e,#241922);border:1px solid #36313b;border-radius:14px;padding:15px}
-[data-testid=stMetricValue]{font-size:clamp(21px,2.1vw,34px)}
-[data-testid=stVerticalBlockBorderWrapper]{border-color:#353746}
-.stTabs button[aria-selected=true] p{color:#ff6071!important}
+.stMainBlockContainer{max-width:1640px;padding:3.6rem 2.2% 2rem}
+[data-testid=stSidebar]{background:linear-gradient(150deg,#1d1012,#070607 55%);min-width:215px}
+[data-testid=stSidebar] button[kind]{justify-content:start;font:bold 20px Georgia;border:0;color:#fff9ef;padding:12px 16px}
+[data-testid=stSidebar] button[kind=secondary]{background:transparent}
+[data-testid=stSidebar] button[kind]:hover{background:#701017}
+.brand{font:1000 42px Impact,Arial,sans-serif;letter-spacing:-2px;color:#ed1526;transform:scaleX(.87);transform-origin:left}
+.sub{font:600 11px Arial;letter-spacing:2.2px;color:white;margin-bottom:40px}
+.hero{display:flex;align-items:center;gap:4%;font:bold clamp(27px,2.65vw,52px)/.98 Georgia;letter-spacing:-1px}
+.hero img{width:58%;height:clamp(85px,8vw,140px);object-fit:cover;flex:1;min-width:0}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);border-block:2px solid #a50014;padding:22px 0;row-gap:18px}
+.strip div{text-align:center;border-right:1px solid #aa9584;font:bold clamp(10px,1.02vw,18px) Georgia;letter-spacing:1px;text-transform:uppercase}
+.strip div:last-child{border:0}
+.strip strong{display:block;font:bold clamp(22px,3.06vw,63px) Georgia;color:#a50014;letter-spacing:-1px;text-transform:none;margin-top:8px}
+.stMain h3{font:bold clamp(23px,2vw,36px) Georgia;letter-spacing:-.7px;padding:0}
+.stMain hr{border-color:#a50014;margin:0}
+.stMain [data-baseweb=select]>div{border:1px solid #39271d;background:transparent}
+.budget{width:100%;border-collapse:collapse;margin-top:24px;font:18px Georgia}
+.budget td,.budget th{padding:14px 4px;text-align:center;border-bottom:1px solid #d4c1b1}
+.budget tr:nth-child(3){background:#fad7d5;font-weight:bold}
+@media(max-width:1050px){.strip{grid-template-columns:repeat(3,1fr)}.hero{font-size:25px}}
+@media(max-width:680px){.strip{grid-template-columns:repeat(2,1fr)}.strip div:last-child{grid-column:span 2}.budget{font-size:14px}}
 </style>""",unsafe_allow_html=True)
 @st.cache_data
 def load():
@@ -40,25 +56,44 @@ def pct(a,b): return f'{100*a/b:,.2f}%' if b else '—'
 def avg(d): return f'{d.minutes.sum()/d.views.sum():.2f} min' if d.views.sum() else '—'
 def money(n):return f'${n/1e6:,.2f}T' if abs(n)>=1e6 else f'${n/1000:,.2f}B' if abs(n)>=1000 else f'${n:,.0f}M'
 def cards(items):
-    for col,(name,value) in zip(st.columns(len(items)),items): col.metric(name,value)
-def plot(c,h=230):
-    st.altair_chart(c.properties(height=h,background='#101118').configure_view(stroke=None).configure_axis(labelColor='#d5d6e3',titleColor='#bbbbcc',gridColor='#292b38',domain=False,labelLimit=235).configure_legend(labelColor='#eee',orient='top'),width='stretch')
-def bars(s,label='Titles',color='#ff4056'):
-    t=s.nlargest(6).rename_axis('Name').reset_index(name=label)
-    if t.empty: return st.caption('No matching records.')
-    base=alt.Chart(t).encode(y=alt.Y('Name:N',sort='-x',title=None),x=alt.X(label+':Q',title=label,scale=alt.Scale(domain=[0,t[label].max()*1.22 or 1])),tooltip=['Name:N',label+':Q'])
-    plot(base.mark_bar(color=color,cornerRadiusEnd=4,size=19)+base.mark_text(align='left',dx=5,color='white').encode(text=alt.Text(label+':Q',format=',.0f')))
+    st.markdown('<section class="strip">'+''.join(f'<div>{k}<strong>{v}</strong></div>' for k,v in items)+'</section>',unsafe_allow_html=True)
+def plot(fig,h=285):
+    fig.update_layout(height=h,margin=dict(t=8,b=8,l=5,r=12),paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(family='Georgia',size=15,color=ink),hoverlabel=dict(bgcolor=ink,font_color='white'))
+    st.plotly_chart(fig,theme=None,config={'displayModeBar':False,'scrollZoom':False},width='stretch')
+def bars(s,mode='count'):
+    s=s.nlargest(5).sort_values()
+    if s.empty:return st.caption('No matching titles.')
+    labels=[f'{n:.2%}' if mode=='roi' else money(n) if mode=='loss' else f'{n:,.0f}' for n in s]
+    fig=go.Figure(go.Bar(y=list(s.index),x=s.tolist(),orientation='h',marker_color=red,width=.06 if mode=='dots' else .63,text=labels,textposition='outside',cliponaxis=False,hovertemplate='%{y} · %{text}<extra></extra>'))
+    if mode=='dots':fig.add_scatter(y=list(s.index),x=s.tolist(),mode='markers',marker=dict(size=13,color=red),hoverinfo='skip')
+    fig.update_layout(showlegend=False,xaxis=dict(visible=False,range=[min(0,s.min()*1.5),max(.01,s.max()*1.38)]),yaxis=dict(type='category',automargin=True,ticklabelstandoff=9,tickfont_size=13))
+    plot(fig)
+def donut(s,colors):
+    s=s[s>0]
+    fig=go.Figure(go.Pie(labels=[f'{k}  {n:,}' for k,n in s.items()],values=s.tolist(),hole=.62,sort=False,marker=dict(colors=colors,line=dict(color='#fff9ef',width=2)),textinfo='percent',textposition='inside',hovertemplate='%{label} · %{percent}<extra></extra>'))
+    fig.update_layout(legend=dict(font_size=13),uniformtext=dict(minsize=11,mode='hide'))
+    plot(fig)
 def reset():
-    for k in ['Format','Country','Genre']:st.session_state[k]=[]
+    for k in ['Format','Country','Genre','search']:st.session_state[k]=[] if k!='search' else ''
 d=load()
-st.markdown('<div style="font:bold 19px sans-serif;letter-spacing:3px;color:#ff4056">NETFLIX &nbsp; / &nbsp; CONTENT ANALYTICS</div>',unsafe_allow_html=True)
-st.title('Catalog performance')
-st.caption('Through 25 Sep 2021  ·  Financial and viewing figures are illustrative. All amounts in USD.')
-cols=st.columns([2,3,3,1],vertical_alignment='bottom')
+pages=['Overview','Content','Financials']
+if 'page' not in st.session_state: st.session_state.page=0
+def navigate(i):st.session_state.page=i
+i=st.session_state.page
+with st.sidebar:
+    st.markdown('<div class="brand">NETFLIX</div><div class="sub">CONTENT ANALYTICS</div>',unsafe_allow_html=True)
+    for j,name in enumerate(pages):
+        st.button(name,icon=':material/'+['home','movie','bar_chart'][j]+':',type='primary' if i==j else 'secondary',on_click=navigate,args=(j,),width='stretch')
+    st.markdown('<div style="margin-top:24vh;border-top:2px solid #b81022;padding:14px 0;text-align:center;color:white;letter-spacing:2px;font:12px Arial">DATA THROUGH<br><br><b style="font:20px Georgia">25 Sep 2021</b></div>',unsafe_allow_html=True)
+title=['Catalog<br>overview','Content &amp;<br>audience','Financial<br>performance'][i]
+img=(Path(__file__).parent/('banner'+str(i)+'.txt')).read_text().strip()
+left,right=st.columns([1.35,1],vertical_alignment='center')
+left.markdown(f'<div class="hero">{title}<img alt="" src="data:image/webp;base64,{img}"></div>',unsafe_allow_html=True)
+cols=right.columns([1,1,1,.8],vertical_alignment='bottom',gap='small')
 cols[3].button('Reset',on_click=reset,type='primary')
 f=d
 for col,k,key in zip(cols,['Format','Country','Genre'],['type','markets','genres']):
-    sel=col.multiselect(k,sorted(d[key].explode().dropna().unique()),key=k,placeholder='All')
+    sel=col.multiselect(k,sorted(d[key].explode().dropna().unique()),key=k,placeholder=k,label_visibility='collapsed')
     if sel:f=f[f[key].isin(sel) if key=='type' else f[key].map(lambda x:bool(set(x)&set(sel)))]
 if f.empty:
     st.info('No titles match these filters. Try Reset.');st.stop()
@@ -69,55 +104,104 @@ if st.session_state.Genre:g=g[g.genres.isin(st.session_state.Genre)]
 dates=f.date.dropna()
 trend=pd.DataFrame({str(y):dates[(dates.dt.year==y)&(dates.dt.strftime('%m%d')<='0925')].dt.month.value_counts().reindex(range(1,10),fill_value=0) for y in [2020,2021]})
 a,b=trend.sum()
-overview,content,finance=st.tabs(['Overview','Content & audience','Financials'])
-with overview:
-    cards([('Catalog titles',f'{len(f):,}'),('Additions YoY',pct(b-a,a)),('Estimated ROI',pct(f.profit.sum(),f.spend.sum())),('Avg. watch time',avg(f)),('Titles for review',len(review))])
-    l,r=st.columns([1.5,1])
+if i==0:
+    cards([('Catalog titles',f'{len(f):,}'),('Additions YoY',('+' if b>a and a else '')+pct(b-a,a)),('Estimated ROI',pct(f.profit.sum(),f.spend.sum())),('Avg. watch time',avg(f)),('Titles for review',len(review))])
+    countries=f.markets.explode()
+    if st.session_state.Country:countries=countries[countries.isin(st.session_state.Country)]
+    counts=countries.value_counts()
+    l,r=st.columns(2)
     with l:
         st.subheader('Monthly additions')
-        trend['Month']='Jan Feb Mar Apr May Jun Jul Aug Sep'.split()
-        plot(alt.Chart(trend.melt('Month',var_name='Year',value_name='Titles')).mark_line(point=True,strokeWidth=3).encode(x=alt.X('Month:N',sort=list(trend.Month),title=None),y='Titles:Q',color=alt.Color('Year:N',scale=alt.Scale(range=['#979fc3','#ff4056'])),tooltip=['Month','Year','Titles']))
-        st.caption(f'Jan 1 – Sep 25 in both years · {b:,} additions in 2021 vs {a:,} in 2020.')
+        fig=go.Figure()
+        for year,color in [('2021',red),('2020','#696464')]:
+            fig.add_scatter(x='Jan Feb Mar Apr May Jun Jul Aug Sep'.split(),y=trend[year].tolist(),name=year,mode='lines+markers',line=dict(shape='spline',smoothing=.6,color=color,width=3,dash='solid' if year=='2021' else 'dash'),fill='tozeroy' if year=='2021' else None,fillgradient=dict(type='vertical',colorscale=[[0,'rgba(174,0,18,0)'],[1,'rgba(174,0,18,.32)']]) if year=='2021' else None)
+        if b:fig.add_annotation(x=int(trend['2021'].idxmax())-1,y=int(trend['2021'].max()),text=str(trend['2021'].max()),bgcolor=red,font_color='white',ay=-23,ax=0)
+        fig.update_layout(hovermode='x unified',legend=dict(orientation='h',x=.55,y=1.2),yaxis=dict(gridcolor='#d6cdbe',rangemode='tozero'),xaxis_showgrid=False)
+        plot(fig)
+        st.caption('January 1 – September 25 in both years')
+    with r:
+        st.subheader('Production by country')
+        def iso(x):
+            try:return pycountry.countries.lookup(x).alpha_3
+            except LookupError:return {'Russia':'RUS','Turkey':'TUR','Palestine':'PSE','Vatican City':'VAT'}.get(x)
+        m={iso(k):(k,v) for k,v in counts.items() if iso(k)}
+        if m:
+            fig=go.Figure(go.Choropleth(locations=list(m),z=[v for k,v in m.values()],text=[k for k,v in m.values()],colorscale=[[0,'#f9dbce'],[.1,'#e87773'],[.3,'#b7041e'],[1,'#70000d']],zmin=0,showscale=False,marker_line_color='white',marker_line_width=.45,hovertemplate='%{text}: %{z:,} titles<extra></extra>'))
+            fig.update_geos(showframe=False,showcoastlines=False,showland=True,landcolor='#e5ded4',bgcolor='rgba(0,0,0,0)',projection_type='natural earth')
+            plot(fig)
+        st.caption('Darker red indicates more titles. Historical country labels are excluded from the map.')
+    st.divider()
+    l,r=st.columns(2)
+    with l:
+        st.subheader('Format mix')
+        donut(pd.Series({'Movies':len(movie),'TV shows':len(tv)}),[red,'#373333'])
     with r:
         st.subheader('Top production countries')
-        countries=f.markets.explode()
-        if st.session_state.Country:countries=countries[countries.isin(st.session_state.Country)]
-        bars(countries.value_counts())
-    st.subheader('Format mix and returns')
-    st.table(pd.DataFrame([{'Format':k,'Titles':len(x),'Share':pct(len(x),len(f)),'Estimated ROI':pct(x.profit.sum(),x.spend.sum())} for k,x in f.groupby('type')]).set_index('Format'))
-    st.write(f'Losses on titles costing at least $100M total {money(-review.profit.sum())}, accounting for {pct(review.profit.sum(),loss.profit.sum())} of gross losses.')
-with content:
+        bars(counts)
+    with st.expander('Format returns and review losses'):
+        st.table(pd.DataFrame([{'Format':k,'Titles':len(x),'Share':pct(len(x),len(f)),'Estimated ROI':pct(x.profit.sum(),x.spend.sum())} for k,x in f.groupby('type')]).set_index('Format'))
+        st.write(f'Losses on titles costing at least $100M total {money(-review.profit.sum())}, accounting for {pct(review.profit.sum(),loss.profit.sum())} of gross losses.')
+elif i==1:
     cards([('Movies',f'{len(movie):,}'),('TV shows',f'{len(tv):,}'),('Genre tags',g.genres.nunique()),('Global views',f'{f.views.sum()/1000:,.2f}B'),('TV watch time',avg(tv))])
     l,r=st.columns(2)
     with l:
-        st.subheader('Leading genres');bars(g.genres.value_counts())
+        st.subheader('Leading genres')
+        s=g.genres.value_counts().head(6)
+        plot(go.Figure(go.Treemap(labels=s.index.tolist(),values=s.tolist(),parents=['']*len(s),marker_colors=palette[:5]+['#f5aaa5'],texttemplate='%{label}<br>%{value:,}',textfont_size=20,tiling_pad=2,pathbar_visible=False)))
     with r:
-        st.subheader('Maturity ratings');bars(f.rating.value_counts(),color='#b6a1ef')
-    st.subheader('Engagement by format')
-    st.table(pd.DataFrame([{'Format':k,'Titles':len(x),'Views (millions)':f'{x.views.sum():,}','Minutes per view':avg(x)} for k,x in f.groupby('type')]).set_index('Format'))
-    st.caption('Watch time is weighted by views. Titles can have multiple genres and production countries.')
-with finance:
+        st.subheader('Maturity ratings')
+        s=f.rating.value_counts()
+        top=s.head(5).copy()
+        if len(s)>5:top.loc['Other']=s.iloc[5:].sum()
+        donut(top,palette)
+    st.divider()
+    for col,k,label in zip(st.columns(2),['cast','director'],['Top actors','Top directors']):
+        with col:
+            st.subheader(label)
+            s=f[k].str.split(',').explode().str.strip()
+            bars(s[s!=''].value_counts(),'dots' if k=='director' else 'count')
+    st.subheader('Global views by format')
+    fig=go.Figure()
+    for name,x,color in [('Movies',movie,red),('TV shows',tv,'#f3adae')]:
+        n=x.views.sum()
+        if n:fig.add_bar(y=['Views'],x=[n],orientation='h',marker_color=color,text=[name+' '+pct(n,f.views.sum())],textposition='inside',insidetextanchor='middle',name=name)
+    fig.update_layout(barmode='stack',showlegend=False,xaxis_visible=False,yaxis_visible=False)
+    plot(fig,75)
+    with st.expander('Engagement by format'):
+        st.table(pd.DataFrame([{'Format':k,'Titles':len(x),'Views (millions)':f'{x.views.sum():,}','Minutes per view':avg(x)} for k,x in f.groupby('type')]).set_index('Format'))
+        st.caption('Watch time is weighted by views. Titles can have multiple genres and production countries.')
+else:
     cards([('Total spend',money(f.spend.sum())),('Estimated profit',money(f.profit.sum())),('Estimated ROI',pct(f.profit.sum(),f.spend.sum())),('Profitable titles',pct((f.profit>0).sum(),len(f))),('Losses for review',money(-review.profit.sum()))])
     l,r=st.columns(2)
     with l:
-        st.subheader('Acquisition shortlist')
+        st.subheader('Profitability')
+        donut(pd.Series({'Profitable':(f.profit>0).sum(),'Loss-making':len(loss),'Break-even':(f.profit==0).sum()}),[red,'#393636','#aaa'])
+    with r:
+        st.subheader('Allocated ROI by genre')
         q=g[~g.duplicate].copy()
         q['cost']=q.weight*q.spend;q['gain']=q.weight*q.profit;q['hit']=q.profit>0
         t=q.groupby('genres').agg(Titles=('show_id','size'),Profitable=('hit','mean'),gain=('gain','sum'),cost=('cost','sum'))
         t['ROI']=t.gain/t.cost
         t=t[t.Titles>=100].nlargest(5,'ROI')[['Titles','Profitable','ROI']]
+        bars(t.ROI,'roi')
+    st.divider()
+    l,r=st.columns(2)
+    with l:
+        st.subheader('Largest high-cost losses')
+        bars(-review.groupby('title').profit.sum(),'loss')
+    with r:
+        st.subheader('Budget review thresholds')
+        rows=[]
+        for n in [90,100,110]:
+            x=loss[loss.spend>=n]
+            rows.append({'Minimum spend':f'${n}M','Titles':len(x),'Loss':money(-x.profit.sum()),'Loss share':pct(x.profit.sum(),loss.profit.sum())})
+        st.markdown('<table class="budget"><tr>'+''.join(f'<th>{k}</th>' for k in rows[0])+'</tr>'+''.join('<tr>'+''.join(f'<td>{v}</td>' for v in row.values())+'</tr>' for row in rows)+'</table>',unsafe_allow_html=True)
+    with st.expander('Acquisition shortlist'):
         for k in ['Profitable','ROI']:t[k]=t[k].map('{:.2%}'.format)
         if len(t):st.table(t.rename_axis('Genre'))
         else:st.caption('No genre has 100 qualifying titles.')
         st.caption('100+ titles per genre. Costs and profit split equally across tags. Flagged duplicates excluded.')
-    with r:
-        st.subheader('Largest high-cost losses');bars((-review.groupby('title').profit.sum()),'Loss (USD M)')
-    st.subheader('Budget review thresholds')
-    rows=[]
-    for n in [90,100,110]:
-        x=loss[loss.spend>=n]
-        rows.append({'Minimum spend':f'${n}M','Titles':len(x),'Loss':money(-x.profit.sum()),'Loss share':pct(x.profit.sum(),loss.profit.sum())})
-    st.table(pd.DataFrame(rows).set_index('Minimum spend'))
 with st.expander('Explore matching titles'):
-    search=st.text_input('Find a title')
+    search=st.text_input('Find a title',key='search')
     st.dataframe(f.loc[f.title.str.contains(search,case=False,regex=False),['title','type','release_year','rating','country','listed_in']],hide_index=True)
+st.caption('Financial and viewing figures are illustrative. All amounts in USD.')

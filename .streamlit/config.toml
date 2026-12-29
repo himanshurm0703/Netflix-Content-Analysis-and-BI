@@ -1,6 +1,11 @@
 [theme]
-base="dark"
-primaryColor="#ff4056"
-backgroundColor="#101118"
-secondaryBackgroundColor="#20222e"
-textColor="#f6f6fa"
+base="light"
+primaryColor="#a30012"
+backgroundColor="#fff9ef"
+secondaryBackgroundColor="#f2e9dc"
+textColor="#171210"
+font="serif"
+[theme.sidebar]
+backgroundColor="#100d0e"
+secondaryBackgroundColor="#332226"
+textColor="#fff9ef"

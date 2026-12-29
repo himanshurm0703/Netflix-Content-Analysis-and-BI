@@ -1,3 +1,4 @@
 streamlit>=1.56,<2
 pandas==2.3.3
-altair>=5.5,<7
+plotly>=6.3,<8
+pycountry>=24.6.1
