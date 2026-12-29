@@ -13,7 +13,7 @@ st.markdown("""<style>
 [data-testid=stSidebar] button[kind]{justify-content:start;font:bold 20px Georgia;border:0;color:#fff9ef;padding:12px 16px}
 [data-testid=stSidebar] button[kind=secondary]{background:transparent}
 [data-testid=stSidebar] button[kind]:hover{background:#701017}
-.brand{font:1000 42px Impact,Arial,sans-serif;letter-spacing:-2px;color:#ed1526;transform:scaleX(.87);transform-origin:left}
+.brand{font:900 40px/1.15 Arial,Helvetica,sans-serif;letter-spacing:1.5px;color:#ed1526;transform:scaleX(.89);transform-origin:left;white-space:nowrap}
 .sub{font:600 11px Arial;letter-spacing:2.2px;color:white;margin-bottom:40px}
 .hero{display:flex;align-items:center;gap:4%;font:bold clamp(27px,2.65vw,52px)/.98 Georgia;letter-spacing:-1px}
 .hero img{width:58%;height:clamp(85px,8vw,140px);object-fit:cover;flex:1;min-width:0}
