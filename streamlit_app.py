@@ -116,7 +116,7 @@ if i==0:
         for year,color in [('2021',red),('2020','#696464')]:
             fig.add_scatter(x='Jan Feb Mar Apr May Jun Jul Aug Sep'.split(),y=trend[year].tolist(),name=year,mode='lines+markers',line=dict(shape='spline',smoothing=.6,color=color,width=3,dash='solid' if year=='2021' else 'dash'),fill='tozeroy' if year=='2021' else None,fillgradient=dict(type='vertical',colorscale=[[0,'rgba(174,0,18,0)'],[1,'rgba(174,0,18,.32)']]) if year=='2021' else None)
         if b:fig.add_annotation(x=int(trend['2021'].idxmax())-1,y=int(trend['2021'].max()),text=str(trend['2021'].max()),bgcolor=red,font_color='white',ay=-23,ax=0)
-        fig.update_layout(hovermode='x unified',legend=dict(orientation='h',x=.55,y=1.2),yaxis=dict(gridcolor='#d6cdbe',rangemode='tozero'),xaxis_showgrid=False)
+        fig.update_layout(xaxis_automargin=True,yaxis_automargin=True,hovermode='x unified',legend=dict(orientation='h',x=.55,y=1.2),yaxis=dict(gridcolor='#d6cdbe',rangemode='tozero'),xaxis_showgrid=False)
         plot(fig)
         st.caption('January 1 – September 25 in both years')
     with r:
