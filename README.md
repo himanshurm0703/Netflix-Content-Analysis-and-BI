@@ -2,6 +2,8 @@
 
 ![Netflix banner](Assests/netflix-banner.png)
 
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-E50914?style=for-the-badge&logo=streamlit&logoColor=white)](https://netflix-insights-himanshu.streamlit.app/)
+
 How does the Netflix catalog vary by country, genre and format? Do the most watched titles also generate the highest estimated returns? This project explores those questions with **MySQL**, **Python** and an interactive **Streamlit** dashboard.
 
 **Data note** — Viewing and financial figures are illustrative. They support scenario analysis and do not represent Netflix’s reported results. Monetary values are in USD.
