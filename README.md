@@ -1,127 +1,40 @@
-<div align="center">
+# Netflix Content Analysis & Business Intelligence
 
-# 🎬 Netflix SQL Analytics
+![Netflix banner](Assests/netflix-banner.png)
 
-### End-to-End SQL Data Analysis using MySQL
+How does the Netflix catalog vary by country, genre and format? Do the most watched titles also generate the highest estimated returns? This project explores those questions with **MySQL**, **Python** and an interactive **Streamlit** dashboard.
 
-**Analyze • Clean • Query • Generate Business Insights**
+**Data note** — Viewing and financial figures are illustrative. They support scenario analysis and do not represent Netflix’s reported results. Monetary values are in USD.
 
-![MySQL](https://img.shields.io/badge/Database-MySQL-00758F?style=for-the-badge&logo=mysql&logoColor=white)
-![SQL](https://img.shields.io/badge/Language-SQL-F29111?style=for-the-badge)
-![Netflix](https://img.shields.io/badge/Project-Netflix-E50914?style=for-the-badge)
-![Completed](https://img.shields.io/badge/Status-Completed-success?style=for-the-badge)
-![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
+[SQL analysis](SQL-Queries/Netflix-Project.sql) · [Dashboard code](streamlit_app.py) · [Query screenshots](Output/) · [Presentation](Presentation/Netflix%20ppt.pptx)
 
-</div>
+## Explore the dashboard
 
----
+| Page | What to explore |
+| --- | --- |
+| Catalog overview | Compare movies and TV shows by catalog share and review year-over-year changes in additions. |
+| Content & audience | Explore viewing patterns across titles and genres. |
+| Financial performance | Compare spending, estimated profit and return on investment across genres. |
 
-# 📊 Project Statistics
+**Try it** — Compare movies and TV shows in the overview. Then check whether the format with more titles also has the higher estimated ROI. The dashboard divides total estimated profit by total spend, so larger investments carry more weight.
 
-| Metric | Value |
-|---------|------:|
-| 🎬 Netflix Titles | **8,807** |
-| 📂 Datasets | **3** |
-| ❓ SQL Business Questions | **17** |
-| 💡 Additional Insights | **10+** |
-| 🛠 SQL Concepts Used | **15+** |
+## Run locally
 
----
+From the repository root, run the following commands in a Python environment.
 
-# 📑 Table of Contents
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run streamlit_app.py
+```
 
-- [📌 Project Overview](#-project-overview)
-- [🎯 Objectives](#-objectives)
-- [📂 Dataset Information](#-dataset-information)
-- [🧹 Data Cleaning](#-data-cleaning)
-- [🗄 Database Schema](#-database-schema)
-- [🛠 SQL Concepts Used](#-sql-concepts-used)
-- [📊 Business Questions Solved](#-business-questions-solved)
-- [💡 Additional Insights](#-additional-insights)
-- [📁 Repository Structure](#-repository-structure)
-- [🚀 Tech Stack](#-tech-stack)
-- [📸 Results](#-results)
-- [👨‍💻 Author](#-author)
+Streamlit reads the [catalog](Dataset/netflix.csv), [viewership](Dataset/netflix_viewership.csv) and [content costs](Dataset/netflix_content_costs.csv) directly from CSV files. You can launch the app without a MySQL server.
 
----
+## MySQL analysis
 
-# 📌 Project Overview
+Review the [entity relationship diagram](ER-Diagram/Netflix%20ER%20Diagram.png) alongside the [SQL script](SQL-Queries/Netflix-Project.sql). The [Output folder](Output/) contains screenshots for selected queries.
 
-This project analyzes Netflix's content catalog using **MySQL** by combining three related datasets.
-
-The project demonstrates practical SQL skills including:
-
-- Data Cleaning
-- SQL Joins
-- Aggregate Functions
-- Window Functions
-- Common Table Expressions (CTEs)
-- Ranking Functions
-- Business Analytics
-
----
-
-# 🎯 Objectives
-
-- Clean raw datasets
-- Import data into MySQL
-- Build relationships between multiple tables
-- Solve 17 business SQL problems
-- Generate meaningful business insights
-- Present findings professionally
-
----
-
-# 📂 Dataset Information
-
-| Dataset | Description |
-|----------|-------------|
-| **netflix.csv** | Netflix content information |
-| **netflix_content_costs.csv** | Production cost, marketing cost & estimated revenue |
-| **netflix_viewership.csv** | Viewership statistics and average watch time |
-
----
-
-# 🧹 Data Cleaning
-
-The following preprocessing steps were performed before analysis.
-
-- ✅ Checked missing values
-- ✅ Handled NULL values
-- ✅ Verified duplicate records
-- ✅ Standardized categorical values
-- ✅ Prepared data for SQL analysis
-
----
-
-# 🗄 Database Schema
-
-> ER Diagram will be added after project completion.
-
----
-
-# 🛠 SQL Concepts Used
-
-- SELECT
-- WHERE
-- GROUP BY
-- HAVING
-- ORDER BY
-- LIMIT
-- CASE
-- Aggregate Functions
-- INNER JOIN
-- LEFT JOIN
-- Common Table Expressions (CTEs)
-- Window Functions
-- ROW_NUMBER()
-- RANK()
-- DATE Functions
-- String Functions
-
----
-
-# 📊 Business Questions Solved
+<details>
+<summary>Explore all 17 business questions</summary>
 
 | No. | Business Question | Status |
 |-----|-------------------|:------:|
@@ -143,88 +56,8 @@ The following preprocessing steps were performed before analysis.
 | 16 | Most Profitable Titles | ✅ |
 | 17 | Highest Contributing Country | ✅ |
 
----
+</details>
 
-# 💡 Additional Insights
+## Author
 
-Apart from the required questions, additional analysis can include:
-
-- 📈 Revenue vs Production Cost
-- 🌍 Country-wise Profitability
-- 🎭 Genre Performance
-- 🎬 Movie vs TV Show Comparison
-- ⏱ Watch Time Analysis
-- 💰 Highest ROI Titles
-
----
-
-# 📁 Repository Structure
-
-```text
-Netflix-SQL-Analytics
-│
-├── Assets
-├── Dataset
-├── Documentation
-├── ER Diagram
-├── Output
-├── Presentation
-├── SQL Queries
-├── README.md
-└── LICENSE
-```
-
----
-
-# 🚀 Tech Stack
-
-- MySQL Workbench
-- SQL
-- Git
-- GitHub
-
----
-
-# 📸 Results
-
-SQL query output screenshots are uploaded in the Output Folder.
-
----
-
-# 📚 Key Learnings
-
-- Data Cleaning
-- Relational Database Design
-- SQL Query Optimization
-- Window Functions
-- Business Analytics
-- Insight Generation
-
----
-
-# 🔮 Future Improvements
-
-- Power BI Dashboard
-- Tableau Dashboard
-- Python Exploratory Data Analysis (EDA)
-- Interactive Visualizations
-
----
-
-# 👨‍💻 Author
-
-## Himanshu Meshram
-
-**GitHub:**  
-https://github.com/himanshurm0703
-
-**LinkedIn:**  
-https://www.linkedin.com/in/himanshu-meshram-77a705259/
-
----
-
-<div align="center">
-
-⭐ **If you found this project useful, consider giving it a Star!**
-
-</div>
+**Himanshu Meshram** · [GitHub](https://github.com/himanshurm0703) · [LinkedIn](https://www.linkedin.com/in/himanshu-meshram-77a705259/)
